@@ -17,6 +17,7 @@
       --border: #30363d;        /* Fine dark slate border */
       --tag-red: #f85149;       /* Historical overview diamond */
       --tag-blue: #58a6ff;      /* Chronological dot tag */
+      --success-green: #238636; /* Done badge green */
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -56,20 +57,52 @@
       letter-spacing: -0.5px;
     }
 
-    /* Card Panels */
-    .card-panel { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4); }
-    
-    /* Today's Target Banner */
+    /* Card Panels & Section Headers */
+    .section-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4); }
+    .section-heading {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent-glow);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    /* SECTION 1: Daily Text Styling */
+    .daily-text-row {
+      background: rgba(74, 109, 167, 0.12);
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid rgba(74, 109, 167, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .daily-text-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      width: 100%;
+    }
+
+    /* SECTION 2: Daily Bible Reading Banner & Quick Button */
     .today-banner {
       background: linear-gradient(135deg, rgba(74, 109, 167, 0.25), rgba(22, 27, 34, 0.95));
       border: 1px solid var(--jw-blue);
-      border-radius: 14px;
-      padding: 20px;
+      border-radius: 12px;
+      padding: 18px;
       margin-bottom: 20px;
       box-shadow: 0 4px 20px rgba(74, 109, 167, 0.15);
     }
     .today-title {
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 1px;
       font-weight: 800;
@@ -80,35 +113,38 @@
       font-size: 1.4rem;
       font-weight: 800;
       color: #ffffff;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
+    .quick-mark-btn {
+      background: var(--jw-blue);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      width: 100%;
+    }
+    .quick-mark-btn:hover {
+      background: var(--jw-blue-hover);
+    }
 
-    /* Checklist Styling */
-    .category-title { color: var(--accent-glow); font-size: 1.15rem; margin-top: 18px; margin-bottom: 12px; font-weight: 700; border-bottom: 1px dashed var(--border); padding-bottom: 6px; }
+    /* Full Checklist Styling */
+    .category-title { color: var(--accent-glow); font-size: 1.1rem; margin-top: 20px; margin-bottom: 10px; font-weight: 700; border-bottom: 1px dashed var(--border); padding-bottom: 4px; }
     .category-title:first-child { margin-top: 0; }
     .reading-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
     .reading-item:last-child { border-bottom: none; }
     .reading-label { display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 1rem; width: 100%; color: var(--text); }
     .badge-red { color: var(--tag-red); font-size: 0.9rem; font-weight: bold; }
     .badge-blue { color: var(--tag-blue); font-size: 1.1rem; font-weight: bold; }
-    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--jw-blue); cursor: pointer; }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--jw-blue); cursor: pointer; flex-shrink: 0; }
     .completed { text-decoration: line-through; color: var(--text-muted); }
-
-    /* Special Daily Text Item Highlight */
-    .daily-text-row {
-      background: rgba(74, 109, 167, 0.12);
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
-      border: 1px solid rgba(74, 109, 167, 0.3);
-    }
-    .daily-text-row .reading-label {
-      font-weight: 700;
-      color: #ffffff;
-    }
   </style>
 </head>
 <body>
@@ -121,24 +157,35 @@
       <h1>G1’s Bible Personal Study</h1>
     </header>
 
-    <!-- TODAY'S READING BANNER -->
-    <div class="today-banner">
-      <div class="today-title">Next Up In Schedule</div>
-      <div id="today-target-text" class="today-target">Loading...</div>
-    </div>
-
-    <!-- MAIN CHECKLIST CONTAINER -->
-    <div class="card-panel">
-      <!-- DAILY TEXT CHECKBOX (Always top priority) -->
-      <div class="category-title" style="margin-top: 0;">Daily Devotional</div>
-      <div class="reading-item daily-text-row">
-        <label class="reading-label" id="daily-text-label">
+    <!-- SECTION 1: DAILY TEXT READING (TOP) -->
+    <div class="section-card">
+      <div class="section-heading">
+        <span>📖</span> Daily Text Reading
+      </div>
+      <div class="daily-text-row">
+        <label class="daily-text-label" id="daily-text-label">
           <input type="checkbox" id="daily-text-check" onchange="toggleDailyText()" />
-          <span>📖 Examine the Scriptures Daily Text</span>
+          <span id="daily-text-title-text">Daily Text for Today</span>
         </label>
       </div>
+    </div>
 
-      <!-- FULL BIBLE READING CHECKLIST -->
+    <!-- SECTION 2: DAILY BIBLE READING (BOTTOM) -->
+    <div class="section-card">
+      <div class="section-heading">
+        <span>📚</span> Daily Bible Reading
+      </div>
+
+      <!-- Quick Action Banner (No scrolling required) -->
+      <div class="today-banner">
+        <div class="today-title">Next Assigned Reading</div>
+        <div id="today-target-text" class="today-target">Loading...</div>
+        <button id="quick-mark-btn" class="quick-mark-btn" onclick="markNextReadingDone()">
+          ✓ Mark Today's Reading Done
+        </button>
+      </div>
+
+      <!-- Full Schedule Checklist -->
       <div id="reading-container"></div>
     </div>
   </div>
@@ -295,12 +342,24 @@
     ];
 
     let progress = JSON.parse(localStorage.getItem('g1_bible_study_progress')) || {};
-    let dailyTextDone = localStorage.getItem('g1_daily_text_done') === 'true';
+    let currentUnreadId = null;
 
-    function initDailyText() {
+    // Format today's date string (e.g. "August 9, 2026")
+    const todayDateString = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    const todayKey = new Date().toISOString().split('T')[0]; // "2026-08-09"
+
+    // Check if daily text was completed TODAY
+    let lastDailyTextDate = localStorage.getItem('g1_daily_text_last_date');
+    let dailyTextDone = lastDailyTextDate === todayKey;
+
+    function initDailyTextUI() {
+      const titleEl = document.getElementById('daily-text-title-text');
       const checkEl = document.getElementById('daily-text-check');
       const labelEl = document.getElementById('daily-text-label');
+
+      titleEl.innerText = `Daily Text for ${todayDateString}`;
       checkEl.checked = dailyTextDone;
+      
       if (dailyTextDone) {
         labelEl.classList.add('completed');
       } else {
@@ -311,41 +370,57 @@
     function toggleDailyText() {
       const checkEl = document.getElementById('daily-text-check');
       dailyTextDone = checkEl.checked;
-      localStorage.setItem('g1_daily_text_done', dailyTextDone);
-      initDailyText();
-      renderSchedule();
+
+      if (dailyTextDone) {
+        localStorage.setItem('g1_daily_text_last_date', todayKey);
+      } else {
+        localStorage.removeItem('g1_daily_text_last_date');
+      }
+
+      initDailyTextUI();
+    }
+
+    function markNextReadingDone() {
+      if (currentUnreadId !== null) {
+        progress[currentUnreadId] = true;
+        localStorage.setItem('g1_bible_study_progress', JSON.stringify(progress));
+        renderBibleSchedule();
+      }
     }
 
     function toggleCheck(id) {
       progress[id] = !progress[id];
       localStorage.setItem('g1_bible_study_progress', JSON.stringify(progress));
-      renderSchedule();
+      renderBibleSchedule();
     }
 
-    function renderSchedule() {
+    function renderBibleSchedule() {
       const container = document.getElementById('reading-container');
       const targetTextEl = document.getElementById('today-target-text');
+      const quickBtn = document.getElementById('quick-mark-btn');
       
       container.innerHTML = '';
 
-      // Find first unchecked reading in schedule
+      // Find first uncompleted reading
       const nextUnread = bibleSchedule.find(item => !progress[item.id]);
 
-      if (!dailyTextDone) {
-        targetTextEl.innerHTML = `📖 Examine the Scriptures Daily Text <span style="font-size: 0.9rem; font-weight: normal; color: var(--text-muted);">(Pending)</span>`;
-      } else if (nextUnread) {
+      if (nextUnread) {
+        currentUnreadId = nextUnread.id;
         const tagSpan = nextUnread.tag === '◆' 
           ? `<span class="badge-red">◆</span>` 
           : nextUnread.tag === '•' 
           ? `<span class="badge-blue">•</span>` 
           : '';
         
-        targetTextEl.innerHTML = `${tagSpan} ${nextUnread.book} ${nextUnread.chapters} <span style="font-size: 0.9rem; font-weight: normal; color: var(--text-muted);">(${nextUnread.category})</span>`;
+        targetTextEl.innerHTML = `${tagSpan} ${nextUnread.book} ${nextUnread.chapters} <span style="font-size: 0.85rem; font-weight: normal; color: var(--text-muted);">(${nextUnread.category})</span>`;
+        quickBtn.style.display = 'block';
       } else {
+        currentUnreadId = null;
         targetTextEl.innerHTML = "🎉 All assigned reading completed!";
+        quickBtn.style.display = 'none';
       }
 
-      // Render Full Checklist
+      // Render Full Checklist Below
       const categories = [...new Set(bibleSchedule.map(item => item.category))];
 
       categories.forEach(cat => {
@@ -376,8 +451,8 @@
       });
     }
 
-    initDailyText();
-    renderSchedule();
+    initDailyTextUI();
+    renderBibleSchedule();
   </script>
 </body>
 </html>
