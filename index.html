@@ -1,495 +1,586 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>G1’s Bible Personal Study</title>
+  <meta name="description" content="Keep up with the daily text and read the whole Bible, one set of chapters at a time.">
+  <meta name="theme-color" content="#BFDDE0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23BFDDE0'/%3E%3Cpath d='M5 6h6v20H5z' fill='%23A9C653'/%3E%3Cpath d='M12 9h6v17h-6z' fill='%23F2A33C'/%3E%3Cpath d='M19 5h7v21h-7z' fill='%23C8372D'/%3E%3Cpath d='M3 26h26v3H3z' fill='%23643A22'/%3E%3C/svg%3E">
+  <script>
+    // Set the theme before first paint so dark mode doesn't flash.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('g1_dark'); } catch (e) {}
+      var dark = saved === null ? matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true';
+      document.documentElement.classList.toggle('dark', dark);
+    })();
+  </script>
   <style>
+    /* Fonts: Alegreya and Alegreya Sans, SIL Open Font License */
+    @font-face { font-family: 'Alegreya'; font-weight: 700; src: url(fonts/alegreya-700.woff2) format('woff2'); font-display: swap; }
+    @font-face { font-family: 'Alegreya'; font-weight: 800; src: url(fonts/alegreya-800.woff2) format('woff2'); font-display: swap; }
+    @font-face { font-family: 'Alegreya Sans'; font-weight: 400; src: url(fonts/alegreya-sans-400.woff2) format('woff2'); font-display: swap; }
+    @font-face { font-family: 'Alegreya Sans'; font-weight: 700; src: url(fonts/alegreya-sans-700.woff2) format('woff2'); font-display: swap; }
+
+    /* A painted study wall, wooden shelves, colored spines, a red ribbon bookmark. */
     :root {
-      /* Aesthetic JW Navy Theme */
-      --bg: #0d1117;            /* Midnight obsidian background */
-      --card-bg: #161b22;       /* Dark slate panel */
-      --jw-blue: #4a6da7;       /* Official JW Navy Blue */
-      --jw-blue-hover: #3b5998; /* Hover state for JW Blue */
-      --accent-glow: #60a5fa;   /* Bright electric sky blue for highlights */
-      --text: #f0f6fc;          /* Soft crisp white */
-      --text-muted: #8b949e;    /* Muted grey */
-      --border: #30363d;        /* Fine dark slate border */
-      --tag-red: #f85149;       /* Historical overview diamond */
-      --tag-blue: #58a6ff;      /* Chronological dot tag */
-      --success-green: #238636; /* Done badge green */
+      --wall: #BFDDE0; --page: #FFFFFF; --ink: #12313A; --soft: #41606A; --line: #A9C4C8;
+      --wood: #643A22; --ribbon: #C8372D; --on-ink: #FFFFFF; --unread: #E4F0F1;
+      --moses: #A9C653; --land: #84AEE8; --kings: #F2A33C; --exile: #98AEB9; --songs: #EF8FA9;
+      --prophets: #B59CE6; --jesus: #F4CB3E; --acts: #5DBFA8; --paul: #F0845F; --others: #8FCBEF;
+      --serif: 'Alegreya', Georgia, serif;
+      --sans: 'Alegreya Sans', system-ui, sans-serif;
     }
+    .dark {
+      --wall: #17343C; --page: #21454F; --ink: #EAF6F4; --soft: #B4CDD0; --line: #44707B;
+      --wood: #A8734A; --ribbon: #FF7E6E; --on-ink: #12313A; --unread: #2B525D;
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; font-variant-numeric: lining-nums !important; }
+    .nb { white-space: nowrap; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--wall); color: var(--ink); font: 400 1.125rem/1.4 var(--sans); font-variant-numeric: lining-nums tabular-nums; }
+    h1, h2, h3, p, ul { margin: 0; padding: 0; }
+    h1, h2, h3 { font-family: var(--serif); line-height: 1.1; font-weight: 800; text-wrap: balance; }
+    button, input { font: inherit; color: inherit; }
+    button { background: none; border: 0; padding: 0; cursor: pointer; }
+    a { color: inherit; font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    h2:focus { outline: none; }
+    .wrap { max-width: 62rem; margin: 0 auto; padding: 0 1.25rem calc(3rem + env(safe-area-inset-bottom)); }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: calc(1.75rem + env(safe-area-inset-top)) 0 1.5rem; }
+    h1 { font-size: clamp(1.9rem, 8vw, 3rem); }
+    .icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 4px; flex: none; }
+    header .icon { box-shadow: inset 0 0 0 2px var(--ink); }
+    svg.i { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 24px 20px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 650px; }
+    .btn { min-height: 52px; padding: .3rem 1.25rem; border-radius: 4px; background: var(--ink); color: var(--on-ink); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+    .btn.line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+    .btn:active { transform: translateY(2px); }
+    .link { font-weight: 700; min-height: 44px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    input[type=checkbox] { width: 1.6rem; height: 1.6rem; margin: 0; accent-color: var(--ribbon); flex: none; }
 
-    /* Header with JW Badge */
-    header { 
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin-bottom: 24px; 
-    }
-    .jw-logo-badge {
-      width: 44px;
-      height: 44px;
-      background-color: var(--jw-blue);
-      border-radius: 9px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 14px rgba(74, 109, 167, 0.35);
-      flex-shrink: 0;
-    }
-    .jw-logo-text {
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 1.2rem;
-      letter-spacing: -0.5px;
-      line-height: 1;
-    }
-    h1 { 
-      font-size: 1.8rem; 
-      font-weight: 800;
-      color: var(--text); 
-      letter-spacing: -0.5px;
-    }
+    /* ---------- Today: an open book with a ribbon ---------- */
+    .today { background: var(--page); display: grid; border-radius: 4px; position: relative; }
+    .leaf { padding: 1.5rem 1.25rem; min-width: 0; }
+    .leaf + .leaf { border-top: 2px solid var(--line); position: relative; }
+    .leaf h2 { font-size: 1.15rem; font-family: var(--sans); font-weight: 700; margin-bottom: .5rem; }
+    .check { display: flex; align-items: center; gap: .8rem; min-height: 48px; font-weight: 700; font-size: 1.35rem; font-family: var(--serif); cursor: pointer; }
+    .go { display: inline-flex; align-items: center; min-height: 44px; }
+    .ribbon { position: absolute; top: 0; right: 1.25rem; width: 1.6rem; height: 4.1rem; background: var(--ribbon); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+    .next { font: 800 clamp(2.3rem, 11vw, 3.4rem)/1 var(--serif); padding-right: 2.25rem; overflow-wrap: anywhere; }
+    .leaf .row { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; margin-top: 1rem; }
+    .done-note { font-weight: 700; margin-bottom: .75rem; padding-right: 2.25rem; }
+    .soft { color: var(--soft); }
 
-    /* Card Panels & Section Headers */
-    .section-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4); }
-    .section-heading {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--accent-glow);
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
+    /* ---------- Progress and plan ---------- */
+    .progress { margin: 2rem 0 0; }
+    .progress h2 { font-size: 1.7rem; }
+    .meter { height: 1.1rem; background: var(--unread); margin: .7rem 0 .5rem; border-radius: 2px; overflow: hidden; }
+    .meter i { display: block; height: 100%; background: var(--ribbon); transition: width .35s ease-out; }
+    fieldset { border: 0; margin: 1.25rem 0 0; padding: 0; min-width: 0; }
+    legend { font-weight: 700; padding: 0; margin-bottom: .5rem; }
+    .plans { display: grid; gap: .5rem; }
+    .plans label { display: flex; align-items: center; gap: .7rem; min-height: 48px; padding: .4rem .9rem; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--line); cursor: pointer; background: transparent; }
+    .plans label:has(:checked) { background: var(--page); box-shadow: inset 0 0 0 3px var(--ink); font-weight: 700; }
+    .plans label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .plans input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--ribbon); }
+    .plans small { margin-left: auto; font-size: 1rem; font-weight: 400; color: var(--soft); white-space: nowrap; }
+    .d, .b { display: inline-block; width: .62em; height: .62em; flex: none; }
+    .d { background: #C8372D; transform: rotate(45deg) scale(.88); }
+    .b { background: #1673B8; border-radius: 50%; }
+    .dark .d { background: #FF7E6E; } .dark .b { background: #6CC0FF; }
 
-    /* SECTION 1: Daily Text Styling */
-    .daily-text-row {
-      background: rgba(74, 109, 167, 0.12);
-      border-radius: 10px;
-      padding: 14px 16px;
-      border: 1px solid rgba(74, 109, 167, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .daily-text-label {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #ffffff;
-      width: 100%;
-    }
+    /* ---------- The shelves ---------- */
+    .shelves { margin-top: 2.5rem; }
+    .shelves > h2 { font-size: 1.7rem; }
+    .key { list-style: none; margin: 1rem 0 1.5rem; display: grid; gap: .1rem 2rem; }
+    .key li { display: flex; align-items: center; gap: .6rem; min-height: 1.8rem; }
+    .key i { width: .9rem; height: 1.2rem; border-radius: 2px 2px 0 0; background: var(--c); flex: none; }
+    .key span { margin-left: auto; color: var(--soft); white-space: nowrap; }
+    .books { --h: 10.5rem; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 3px;
+      background: repeating-linear-gradient(to bottom, transparent 0 var(--h), var(--wood) var(--h) calc(var(--h) + 10px), transparent calc(var(--h) + 10px) calc(var(--h) + 22px));
+      padding: 0 6px; }
+    .book { --c: var(--moses); width: var(--w); height: var(--bh); margin: calc(10.5rem - var(--bh)) 0 22px; border-radius: 3px 3px 0 0; position: relative; overflow: hidden; background: var(--unread); box-shadow: inset 0 0 0 2px var(--c); color: var(--ink); display: grid; place-items: center; }
+    .book i { position: absolute; inset: auto 0 0; background: var(--c); height: var(--p); transition: height .35s ease-out; }
+    .book b { position: relative; writing-mode: vertical-rl; transform: rotate(180deg); font: 700 1.02rem/1 var(--sans); white-space: nowrap; }
+    .dark .book.full, .dark .book.most { color: #12313A; }
+    .book.full::after { content: ''; position: absolute; inset: 6px 6px; border-block: 3px solid #12313A; }
+    .book.now::before { content: ''; position: absolute; top: 0; right: 5px; width: 9px; height: 26px; background: var(--ribbon); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); z-index: 1; }
+    .book:not(.in-plan) { opacity: .45; }
+    .book:focus-visible { outline-offset: 2px; z-index: 2; }
 
-    /* SECTION 2: Daily Bible Reading Banner & Quick Button */
-    .today-banner {
-      background: linear-gradient(135deg, rgba(74, 109, 167, 0.25), rgba(22, 27, 34, 0.95));
-      border: 1px solid var(--jw-blue);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 20px rgba(74, 109, 167, 0.15);
-    }
-    .today-title {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      font-weight: 800;
-      color: var(--accent-glow);
-      margin-bottom: 6px;
-    }
-    .today-target {
-      font-size: 1.4rem;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .quick-mark-btn {
-      background: var(--jw-blue);
-      color: #ffffff;
-      border: none;
-      padding: 10px 18px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.2s;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-      width: 100%;
-    }
-    .quick-mark-btn:hover {
-      background: var(--jw-blue-hover);
-    }
+    .backup { margin-top: 2rem; }
+    .backup h2 { font-size: 1.7rem; margin-bottom: .4rem; }
+    .backup .row { display: flex; gap: .5rem; margin-top: 1rem; max-width: 30rem; }
+    .backup .row > * { flex: 1; }
 
-    /* Full Checklist Styling */
-    .category-title { color: var(--accent-glow); font-size: 1.1rem; margin-top: 20px; margin-bottom: 10px; font-weight: 700; border-bottom: 1px dashed var(--border); padding-bottom: 4px; }
-    .category-title:first-child { margin-top: 0; }
-    .reading-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .reading-item:last-child { border-bottom: none; }
-    .reading-label { display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 1rem; width: 100%; color: var(--text); }
-    .badge-red { color: var(--tag-red); font-size: 0.9rem; font-weight: bold; }
-    .badge-blue { color: var(--tag-blue); font-size: 1.1rem; font-weight: bold; }
-    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--jw-blue); cursor: pointer; flex-shrink: 0; }
-    .completed { text-decoration: line-through; color: var(--text-muted); }
+    /* ---------- One book ---------- */
+    dialog { border: 0; border-top: 14px solid var(--c, var(--ink)); background: var(--page); color: var(--ink); border-radius: 4px; padding: 0; width: min(32rem, calc(100vw - 2rem)); max-height: min(85dvh, 46rem); }
+    dialog[open] { display: flex; flex-direction: column; }
+    dialog::backdrop { background: rgb(8 28 34 / .6); }
+    .d-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 1.1rem .75rem .75rem 1.25rem; }
+    .d-head h2 { font-size: 1.9rem; }
+    .readings { list-style: none; overflow-y: auto; padding: 0 1.25rem; border-block: 2px solid var(--line); flex: 1; min-height: 0; }
+    .readings li { display: flex; align-items: center; gap: .75rem; border-bottom: 1px solid var(--line); }
+    .readings li:last-child { border-bottom: 0; }
+    .readings label { flex: 1; display: flex; align-items: center; gap: .8rem; min-height: 52px; cursor: pointer; font-weight: 700; font-size: 1.2rem; min-width: 0; }
+    .readings small { font-weight: 400; font-size: 1rem; color: var(--soft); }
+    .readings a { min-height: 44px; display: inline-flex; align-items: center; }
+    .d-foot { padding: .6rem 1.25rem .9rem; display: flex; justify-content: space-between; gap: 1rem; }
+
+    .toast { position: fixed; inset: auto 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; z-index: 5; }
+    .toast > div { pointer-events: auto; display: flex; align-items: center; gap: 1rem; background: var(--ink); color: var(--on-ink); border-radius: 4px; padding: .3rem 1.1rem; min-height: 52px; font-weight: 700; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    @media (min-width: 48rem) {
+      .today { grid-template-columns: 1fr 1.35fr; }
+      .leaf { padding: 2rem; }
+      .leaf + .leaf { border-top: 0; border-left: 2px solid var(--line); }
+      .plans { grid-template-columns: repeat(3, 1fr); }
+      .plans label { flex-wrap: wrap; }
+      .key { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body>
-
-  <div class="container">
+  <div class="wrap">
     <header>
-      <div class="jw-logo-badge">
-        <span class="jw-logo-text">JW</span>
-      </div>
       <h1>G1’s Bible Personal Study</h1>
+      <button class="icon" id="theme"></button>
     </header>
 
-    <!-- SECTION 1: DAILY TEXT READING (TOP) -->
-    <div class="section-card">
-      <div class="section-heading">
-        <span>📖</span> Daily Text Reading
-      </div>
-      <div class="daily-text-row">
-        <label class="daily-text-label" id="daily-text-label">
-          <input type="checkbox" id="daily-text-check" onchange="toggleDailyText()" />
-          <span id="daily-text-title-text">Daily Text for Today</span>
-        </label>
-      </div>
-    </div>
-
-    <!-- SECTION 2: DAILY BIBLE READING (BOTTOM) -->
-    <div class="section-card">
-      <div class="section-heading">
-        <span>📚</span> Daily Bible Reading
+    <main>
+      <div class="today">
+        <section class="leaf" aria-labelledby="h-text">
+          <h2 id="h-text">Daily text</h2>
+          <label class="check"><input type="checkbox" id="text-check"><span id="text-date"></span></label>
+          <a class="go" id="text-link" target="_blank" rel="noopener">Read the daily text</a>
+        </section>
+        <section class="leaf" aria-labelledby="h-next">
+          <span class="ribbon" aria-hidden="true"></span>
+          <h2 id="h-next" tabindex="-1">Next reading</h2>
+          <div id="next"></div>
+        </section>
       </div>
 
-      <!-- Quick Action Banner (No scrolling required) -->
-      <div class="today-banner">
-        <div class="today-title">Next Assigned Reading</div>
-        <div id="today-target-text" class="today-target">Loading...</div>
-        <button id="quick-mark-btn" class="quick-mark-btn" onclick="markNextReadingDone()">
-          ✓ Mark Today's Reading Done
-        </button>
-      </div>
+      <section class="progress" aria-labelledby="h-progress">
+        <h2 id="h-progress"></h2>
+        <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+        <p id="pace"></p>
+        <fieldset>
+          <legend>What are you reading?</legend>
+          <div class="plans" id="plans"></div>
+        </fieldset>
+      </section>
 
-      <!-- Full Schedule Checklist -->
-      <div id="reading-container"></div>
-    </div>
+      <section class="shelves" aria-labelledby="h-shelves">
+        <h2 id="h-shelves">Your bookshelf</h2>
+        <p>Each book fills with color as you read. Tap one to see its chapters.</p>
+        <ul class="key" id="key"></ul>
+        <div class="books" id="books"></div>
+      </section>
+
+      <section class="backup" aria-labelledby="h-backup">
+        <h2 id="h-backup">Backup</h2>
+        <p>Your progress is stored only in this browser. Save a copy now and then, or use one to move to another device.</p>
+        <div class="row">
+          <button class="btn line" id="save-backup">Save a backup</button>
+          <button class="btn line" id="open-backup">Restore a backup</button>
+        </div>
+        <input type="file" id="backup-file" accept=".json,application/json" hidden aria-label="Backup file">
+      </section>
+    </main>
   </div>
 
+  <dialog id="book" aria-labelledby="book-title">
+    <div class="d-head">
+      <div><h2 id="book-title"></h2><p id="book-count" role="status"></p></div>
+      <button class="icon" id="book-close" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <ul class="readings" id="readings"></ul>
+    <div class="d-foot"><button class="link" id="book-all"></button></div>
+  </dialog>
+
+  <div class="toast" role="status" id="toast"></div>
+
   <script>
-    /* Full Bible Reading Schedule Dataset built from the attached schedule */
-      /* Paste this complete dataset into your script tag to cover the rest of the PDF */
-  const bibleSchedule = [
-    // --- 1. THE WRITINGS OF MOSES ---
-    { id: 1, category: "The Writings of Moses", book: "Genesis", chapters: "1–3", tag: null },
-    { id: 2, category: "The Writings of Moses", book: "Genesis", chapters: "4–7", tag: null },
-    { id: 3, category: "The Writings of Moses", book: "Genesis", chapters: "8–11", tag: null },
-    { id: 4, category: "The Writings of Moses", book: "Genesis", chapters: "12–15", tag: "◆" },
-    { id: 5, category: "The Writings of Moses", book: "Genesis", chapters: "16–18", tag: "◆" },
-    { id: 6, category: "The Writings of Moses", book: "Genesis", chapters: "19–22", tag: "◆" },
-    { id: 7, category: "The Writings of Moses", book: "Genesis", chapters: "23–24", tag: "◆" },
-    { id: 8, category: "The Writings of Moses", book: "Genesis", chapters: "25–27", tag: null },
-    { id: 9, category: "The Writings of Moses", book: "Genesis", chapters: "28–30", tag: "◆" },
-    { id: 10, category: "The Writings of Moses", book: "Genesis", chapters: "31–32", tag: "◆" },
-    { id: 11, category: "The Writings of Moses", book: "Genesis", chapters: "33–34", tag: null },
-    { id: 12, category: "The Writings of Moses", book: "Genesis", chapters: "35–37", tag: "◆" },
-    { id: 13, category: "The Writings of Moses", book: "Genesis", chapters: "38–40", tag: "◆" },
-    { id: 14, category: "The Writings of Moses", book: "Genesis", chapters: "41–42", tag: "◆" },
-    { id: 15, category: "The Writings of Moses", book: "Genesis", chapters: "43–45", tag: "◆" },
-    { id: 16, category: "The Writings of Moses", book: "Genesis", chapters: "46–48", tag: "◆" },
-    { id: 17, category: "The Writings of Moses", book: "Genesis", chapters: "49–50", tag: "◆" },
-    { id: 18, category: "The Writings of Moses", book: "Exodus", chapters: "1–4", tag: null },
-    { id: 19, category: "The Writings of Moses", book: "Exodus", chapters: "5–7", tag: null },
-    { id: 20, category: "The Writings of Moses", book: "Exodus", chapters: "8–10", tag: "◆" },
-    { id: 21, category: "The Writings of Moses", book: "Exodus", chapters: "11–13", tag: null },
-    { id: 22, category: "The Writings of Moses", book: "Exodus", chapters: "14–15", tag: "◆" },
-    { id: 23, category: "The Writings of Moses", book: "Exodus", chapters: "16–18", tag: "◆" },
-    { id: 24, category: "The Writings of Moses", book: "Exodus", chapters: "19–21", tag: null },
-    { id: 25, category: "The Writings of Moses", book: "Exodus", chapters: "22–25", tag: null },
-    { id: 26, category: "The Writings of Moses", book: "Exodus", chapters: "26–28", tag: null },
-    { id: 27, category: "The Writings of Moses", book: "Exodus", chapters: "29–30", tag: null },
-    { id: 28, category: "The Writings of Moses", book: "Exodus", chapters: "31–33", tag: null },
-    { id: 29, category: "The Writings of Moses", book: "Exodus", chapters: "34–35", tag: "◆" },
-    { id: 30, category: "The Writings of Moses", book: "Exodus", chapters: "36–38", tag: null },
-    { id: 31, category: "The Writings of Moses", book: "Exodus", chapters: "39–40", tag: null },
-    { id: 32, category: "The Writings of Moses", book: "Leviticus", chapters: "1–4", tag: null },
-    { id: 33, category: "The Writings of Moses", book: "Leviticus", chapters: "5–7", tag: null },
-    { id: 34, category: "The Writings of Moses", book: "Leviticus", chapters: "8–10", tag: null },
-    { id: 35, category: "The Writings of Moses", book: "Leviticus", chapters: "11–13", tag: null },
-    { id: 36, category: "The Writings of Moses", book: "Leviticus", chapters: "14–15", tag: null },
-    { id: 37, category: "The Writings of Moses", book: "Leviticus", chapters: "16–18", tag: null },
-    { id: 38, category: "The Writings of Moses", book: "Leviticus", chapters: "19–21", tag: null },
-    { id: 39, category: "The Writings of Moses", book: "Leviticus", chapters: "22–23", tag: null },
-    { id: 40, category: "The Writings of Moses", book: "Leviticus", chapters: "24–25", tag: null },
-    { id: 41, category: "The Writings of Moses", book: "Leviticus", chapters: "26–27", tag: null },
-    { id: 42, category: "The Writings of Moses", book: "Numbers", chapters: "1–3", tag: null },
-    { id: 43, category: "The Writings of Moses", book: "Numbers", chapters: "4–6", tag: null },
-    { id: 44, category: "The Writings of Moses", book: "Numbers", chapters: "7–9", tag: null },
-    { id: 45, category: "The Writings of Moses", book: "Numbers", chapters: "10–12", tag: "◆" },
-    { id: 46, category: "The Writings of Moses", book: "Numbers", chapters: "13–15", tag: "◆" },
-    { id: 47, category: "The Writings of Moses", book: "Numbers", chapters: "16–18", tag: "◆" },
-    { id: 48, category: "The Writings of Moses", book: "Numbers", chapters: "19–21", tag: "◆" },
-    { id: 49, category: "The Writings of Moses", book: "Numbers", chapters: "22–24", tag: "◆" },
-    { id: 50, category: "The Writings of Moses", book: "Numbers", chapters: "25–27", tag: "◆" },
-    { id: 51, category: "The Writings of Moses", book: "Numbers", chapters: "28–30", tag: null },
-    { id: 52, category: "The Writings of Moses", book: "Numbers", chapters: "31–32", tag: "◆" },
-    { id: 53, category: "The Writings of Moses", book: "Numbers", chapters: "33–36", tag: null },
-    { id: 54, category: "The Writings of Moses", book: "Deuteronomy", chapters: "1–2", tag: null },
-    { id: 55, category: "The Writings of Moses", book: "Deuteronomy", chapters: "3–4", tag: null },
-    { id: 56, category: "The Writings of Moses", book: "Deuteronomy", chapters: "5–7", tag: null },
-    { id: 57, category: "The Writings of Moses", book: "Deuteronomy", chapters: "8–10", tag: null },
-    { id: 58, category: "The Writings of Moses", book: "Deuteronomy", chapters: "11–13", tag: null },
-    { id: 59, category: "The Writings of Moses", book: "Deuteronomy", chapters: "14–16", tag: null },
-    { id: 60, category: "The Writings of Moses", book: "Deuteronomy", chapters: "17–19", tag: "◆" },
-    { id: 61, category: "The Writings of Moses", book: "Deuteronomy", chapters: "20–22", tag: null },
-    { id: 62, category: "The Writings of Moses", book: "Deuteronomy", chapters: "23–26", tag: null },
-    { id: 63, category: "The Writings of Moses", book: "Deuteronomy", chapters: "27–28", tag: null },
-    { id: 64, category: "The Writings of Moses", book: "Deuteronomy", chapters: "29–31", tag: "◆" },
-    { id: 65, category: "The Writings of Moses", book: "Deuteronomy", chapters: "32", tag: null },
-    { id: 66, category: "The Writings of Moses", book: "Deuteronomy", chapters: "33–34", tag: null },
+    // ==================== The schedule ====================
+    // From "Bible Reading Schedule" (sbr-E, jw.org). nums are Bible book numbers, used for links.
+    // d = red diamond: historical overview of God's dealings with the Israelites.
+    // b = blue dot: development of the Christian congregation. "-" = a set of whole short books.
+    const SECTIONS = [
+      { title: "The writings of Moses", color: 'moses', books: [
+        { name: 'Genesis', nums: [1], readings: '1-3 4-7 8-11 12-15d 16-18d 19-22d 23-24d 25-27d 28-30d 31-32d 33-34d 35-37d 38-40d 41-42d 43-45d 46-48d 49-50d' },
+        { name: 'Exodus', nums: [2], readings: '1-4d 5-7d 8-10d 11-13d 14-15d 16-18d 19-21d 22-25 26-28 29-30 31-33d 34-35d 36-38 39-40' },
+        { name: 'Leviticus', nums: [3], readings: '1-4 5-7 8-10 11-13 14-15 16-18 19-21 22-23 24-25 26-27' },
+        { name: 'Numbers', nums: [4], readings: '1-3 4-6 7-9 10-12d 13-15d 16-18d 19-21d 22-24d 25-27d 28-30 31-32d 33-36d' },
+        { name: 'Deuteronomy', nums: [5], readings: '1-2 3-4d 5-7 8-10 11-13 14-16 17-19d 20-22 23-26 27-28 29-31d 32d 33-34d' } ] },
+      { title: "Israel enters the Promised Land", color: 'land', books: [
+        { name: 'Joshua', nums: [6], readings: '1-4d 5-7d 8-9d 10-12d 13-15d 16-18d 19-21d 22-24d' },
+        { name: 'Judges', nums: [7], readings: '1-2d 3-5d 6-7d 8-9d 10-11d 12-13d 14-16d 17-19d 20-21d' },
+        { name: 'Ruth', nums: [8], readings: '1-4d' } ] },
+      { title: "When the kings ruled Israel", color: 'kings', books: [
+        { name: '1 Samuel', nums: [9], readings: '1-2d 3-6d 7-9d 10-12d 13-14d 15-16d 17-18d 19-21d 22-24d 25-27d 28-31d' },
+        { name: '2 Samuel', nums: [10], readings: '1-2d 3-5d 6-8d 9-12d 13-14d 15-16d 17-18d 19-20d 21-22d 23-24d' },
+        { name: '1 Kings', nums: [11], readings: '1-2d 3-5d 6-7d 8d 9-10d 11-12d 13-14d 15-17d 18-19d 20-21d 22d' },
+        { name: '2 Kings', nums: [12], readings: '1-3d 4-5d 6-8d 9-10d 11-13d 14-15d 16-17d 18-19d 20-22d 23-25d' },
+        { name: '1 Chronicles', nums: [13], readings: '1-2 3-5 6-7 8-10 11-12 13-15 16-17 18-20 21-23 24-26 27-29' },
+        { name: '2 Chronicles', nums: [14], readings: '1-3 4-6 7-9 10-14 15-18 19-22 23-25 26-28 29-30 31-33 34-36' } ] },
+      { title: "The Jews return from exile", color: 'exile', books: [
+        { name: 'Ezra', nums: [15], readings: '1-3d 4-7d 8-10d' },
+        { name: 'Nehemiah', nums: [16], readings: '1-3d 4-6d 7-8d 9-10d 11-13d' },
+        { name: 'Esther', nums: [17], readings: '1-4d 5-10d' } ] },
+      { title: "Job", color: 'moses', books: [
+        { name: 'Job', nums: [18], readings: '1-5 6-9 10-14 15-18 19-20 21-24 25-29 30-31 32-34 35-38 39-42' } ] },
+      { title: "Songs and practical wisdom", color: 'songs', books: [
+        { name: 'Psalms', nums: [19], readings: '1-8 9-16 17-19 20-25 26-31 32-35 36-38 39-42 43-47 48-52 53-58 59-64 65-68 69-72 73-77 78-79 80-86 87-90 91-96 97-103 104-105 106-108 109-115 116-119:63 119:64-176 120-129 130-138 139-144 145-150' },
+        { name: 'Proverbs', nums: [20], readings: '1-4 5-8 9-12 13-16 17-19 20-22 23-27 28-31' },
+        { name: 'Ecclesiastes', nums: [21], readings: '1-4 5-8 9-12' },
+        { name: 'Song of Solomon', nums: [22], readings: '1-8' } ] },
+      { title: "The prophets", color: 'prophets', books: [
+        { name: 'Isaiah', nums: [23], readings: '1-4 5-7 8-10 11-14 15-19 20-24 25-28 29-31 32-35 36-37 38-40 41-43 44-47 48-50 51-55 56-58 59-62 63-66' },
+        { name: 'Jeremiah', nums: [24], readings: '1-3 4-5 6-7 8-10 11-13 14-16 17-20 21-23 24-26 27-29 30-31 32-33 34-36 37-39 40-42 43-44 45-48 49-50 51-52' },
+        { name: 'Lamentations', nums: [25], readings: '1-2 3-5' },
+        { name: 'Ezekiel', nums: [26], readings: '1-3 4-6 7-9 10-12 13-15 16 17-18 19-21 22-23 24-26 27-28 29-31 32-33 34-36 37-38 39-40 41-43 44-45 46-48' },
+        { name: 'Daniel', nums: [27], readings: '1-2 3-4 5-7 8-10 11-12' },
+        { name: 'Hosea', nums: [28], readings: '1-7 8-14' },
+        { name: 'Joel', nums: [29], readings: '1-3' },
+        { name: 'Amos', nums: [30], readings: '1-5 6-9' },
+        { name: 'Obadiah, Jonah', nums: [31, 32], readings: '-' },
+        { name: 'Micah', nums: [33], readings: '1-7' },
+        { name: 'Nahum, Habakkuk', nums: [34, 35], readings: '-' },
+        { name: 'Zephaniah, Haggai', nums: [36, 37], readings: '-' },
+        { name: 'Zechariah', nums: [38], readings: '1-7 8-11 12-14' },
+        { name: 'Malachi', nums: [39], readings: '1-4' } ] },
+      { title: "Accounts of Jesus’ life and ministry", color: 'jesus', books: [
+        { name: 'Matthew', nums: [40], readings: '1-4 5-7 8-10 11-13 14-17 18-20 21-23 24-25 26 27-28' },
+        { name: 'Mark', nums: [41], readings: '1-3b 4-5b 6-8b 9-10b 11-13b 14-16b' },
+        { name: 'Luke', nums: [42], readings: '1-2 3-5 6-7 8-9 10-11 12-13 14-17 18-19 20-22 23-24' },
+        { name: 'John', nums: [43], readings: '1-3 4-5 6-7 8-9 10-12 13-15 16-18 19-21' } ] },
+      { title: "Growth of the Christian congregation", color: 'acts', books: [
+        { name: 'Acts', nums: [44], readings: '1-3b 4-6b 7-8b 9-11b 12-14b 15-16b 17-19b 20-21b 22-23b 24-26b 27-28b' } ] },
+      { title: "The letters of Paul", color: 'paul', books: [
+        { name: 'Romans', nums: [45], readings: '1-3 4-7 8-11 12-16' },
+        { name: '1 Corinthians', nums: [46], readings: '1-6 7-10 11-14 15-16' },
+        { name: '2 Corinthians', nums: [47], readings: '1-6 7-10 11-13' },
+        { name: 'Galatians', nums: [48], readings: '1-6' },
+        { name: 'Ephesians', nums: [49], readings: '1-6' },
+        { name: 'Philippians', nums: [50], readings: '1-4' },
+        { name: 'Colossians', nums: [51], readings: '1-4' },
+        { name: '1 Thessalonians', nums: [52], readings: '1-5' },
+        { name: '2 Thessalonians', nums: [53], readings: '1-3' },
+        { name: '1 Timothy', nums: [54], readings: '1-6' },
+        { name: '2 Timothy', nums: [55], readings: '1-4' },
+        { name: 'Titus, Philemon', nums: [56, 57], readings: '-' },
+        { name: 'Hebrews', nums: [58], readings: '1-6 7-10 11-13' } ] },
+      { title: "Other apostles and disciples", color: 'others', books: [
+        { name: 'James', nums: [59], readings: '1-5' },
+        { name: '1 Peter', nums: [60], readings: '1-5' },
+        { name: '2 Peter', nums: [61], readings: '1-3' },
+        { name: '1 John', nums: [62], readings: '1-5' },
+        { name: '2 John, 3 John, Jude', nums: [63, 64, 65], readings: '-' },
+        { name: 'Revelation', nums: [66], readings: '1-4 5-9 10-14 15-18 19-22' } ] }
+    ];
 
-    // --- 2. ISRAEL ENTERS PROMISED LAND & KINGS ---
-    { id: 67, category: "Israel Enters Promised Land & Kings", book: "Joshua", chapters: "1–4", tag: null },
-    { id: 68, category: "Israel Enters Promised Land & Kings", book: "Joshua", chapters: "5–7", tag: null },
-    { id: 69, category: "Israel Enters Promised Land & Kings", book: "Joshua", chapters: "8–9", tag: null },
-    { id: 70, category: "Israel Enters Promised Land & Kings", book: "Joshua", chapters: "10–12", tag: "◆" },
-    { id: 71, category: "Israel Enters Promised Land & Kings", book: "Joshua", chapters: "13–15", tag: "◆" },
-    { id: 72, category: "Israel Enters Promised Land & Kings", book: "Joshua", chapters: "16–18", tag: "◆" },
-    { id: 73, category: "Israel Enters Promised Land & Kings", book: "Joshua", chapters: "19–21", tag: "◆" },
-    { id: 74, category: "Israel Enters Promised Land & Kings", book: "Joshua", chapters: "22–24", tag: "◆" },
-    { id: 75, category: "Israel Enters Promised Land & Kings", book: "Judges", chapters: "1–2", tag: null },
-    { id: 76, category: "Israel Enters Promised Land & Kings", book: "Judges", chapters: "3–5", tag: null },
-    { id: 77, category: "Israel Enters Promised Land & Kings", book: "Judges", chapters: "6–7", tag: null },
-    { id: 78, category: "Israel Enters Promised Land & Kings", book: "Judges", chapters: "8–9", tag: null },
-    { id: 79, category: "Israel Enters Promised Land & Kings", book: "Judges", chapters: "10–11", tag: "◆" },
-    { id: 80, category: "Israel Enters Promised Land & Kings", book: "Judges", chapters: "12–13", tag: "◆" },
-    { id: 81, category: "Israel Enters Promised Land & Kings", book: "Judges", chapters: "14–16", tag: "◆" },
-    { id: 82, category: "Israel Enters Promised Land & Kings", book: "Judges", chapters: "17–19", tag: "◆" },
-    { id: 83, category: "Israel Enters Promised Land & Kings", book: "Judges", chapters: "20–21", tag: "◆" },
-    { id: 84, category: "Israel Enters Promised Land & Kings", book: "Ruth", chapters: "1–4", tag: null },
-    { id: 85, category: "Israel Enters Promised Land & Kings", book: "1 Samuel", chapters: "1–2", tag: null },
-    { id: 86, category: "Israel Enters Promised Land & Kings", book: "1 Samuel", chapters: "3–6", tag: null },
-    { id: 87, category: "Israel Enters Promised Land & Kings", book: "1 Samuel", chapters: "7–9", tag: null },
-    { id: 88, category: "Israel Enters Promised Land & Kings", book: "1 Samuel", chapters: "10–12", tag: "◆" },
-    { id: 89, category: "Israel Enters Promised Land & Kings", book: "1 Samuel", chapters: "13–14", tag: "◆" },
-    { id: 90, category: "Israel Enters Promised Land & Kings", book: "1 Samuel", chapters: "15–16", tag: "◆" },
-    { id: 91, category: "Israel Enters Promised Land & Kings", book: "1 Samuel", chapters: "17–18", tag: "◆" },
-    { id: 92, category: "Israel Enters Promised Land & Kings", book: "1 Samuel", chapters: "19–21", tag: "◆" },
-    { id: 93, category: "Israel Enters Promised Land & Kings", book: "1 Samuel", chapters: "22–24", tag: "◆" },
-    { id: 94, category: "Israel Enters Promised Land & Kings", book: "1 Samuel", chapters: "25–27", tag: null },
-    { id: 95, category: "Israel Enters Promised Land & Kings", book: "1 Samuel", chapters: "28–31", tag: null },
-
-    // --- 3. ACCOUNTS OF JESUS' LIFE & MINISTRY ---
-    { id: 96, category: "Accounts of Jesus' Life & Ministry", book: "Matthew", chapters: "1–4", tag: null },
-    { id: 97, category: "Accounts of Jesus' Life & Ministry", book: "Matthew", chapters: "5–7", tag: null },
-    { id: 98, category: "Accounts of Jesus' Life & Ministry", book: "Matthew", chapters: "8–10", tag: null },
-    { id: 99, category: "Accounts of Jesus' Life & Ministry", book: "Matthew", chapters: "11–13", tag: null },
-    { id: 100, category: "Accounts of Jesus' Life & Ministry", book: "Matthew", chapters: "14–17", tag: null },
-    { id: 101, category: "Accounts of Jesus' Life & Ministry", book: "Matthew", chapters: "18–20", tag: null },
-    { id: 102, category: "Accounts of Jesus' Life & Ministry", book: "Matthew", chapters: "21–23", tag: null },
-    { id: 103, category: "Accounts of Jesus' Life & Ministry", book: "Matthew", chapters: "24–25", tag: null },
-    { id: 104, category: "Accounts of Jesus' Life & Ministry", book: "Matthew", chapters: "26", tag: null },
-    { id: 105, category: "Accounts of Jesus' Life & Ministry", book: "Matthew", chapters: "27–28", tag: null },
-    { id: 106, category: "Accounts of Jesus' Life & Ministry", book: "Mark", chapters: "1–3", tag: null },
-    { id: 107, category: "Accounts of Jesus' Life & Ministry", book: "Mark", chapters: "4–5", tag: null },
-    { id: 108, category: "Accounts of Jesus' Life & Ministry", book: "Mark", chapters: "6–7", tag: null },
-    { id: 109, category: "Accounts of Jesus' Life & Ministry", book: "Mark", chapters: "8–9", tag: null },
-    { id: 110, category: "Accounts of Jesus' Life & Ministry", book: "Mark", chapters: "10–11", tag: null },
-    { id: 111, category: "Accounts of Jesus' Life & Ministry", book: "Mark", chapters: "12–13", tag: null },
-    { id: 112, category: "Accounts of Jesus' Life & Ministry", book: "Mark", chapters: "14–16", tag: null },
-    { id: 113, category: "Accounts of Jesus' Life & Ministry", book: "Luke", chapters: "1–2", tag: null },
-    { id: 114, category: "Accounts of Jesus' Life & Ministry", book: "Luke", chapters: "3–5", tag: null },
-    { id: 115, category: "Accounts of Jesus' Life & Ministry", book: "Luke", chapters: "6–7", tag: null },
-    { id: 116, category: "Accounts of Jesus' Life & Ministry", book: "Luke", chapters: "8–9", tag: null },
-    { id: 117, category: "Accounts of Jesus' Life & Ministry", book: "Luke", chapters: "10–11", tag: null },
-    { id: 118, category: "Accounts of Jesus' Life & Ministry", book: "Luke", chapters: "12–13", tag: null },
-    { id: 119, category: "Accounts of Jesus' Life & Ministry", book: "Luke", chapters: "14–16", tag: null },
-    { id: 120, category: "Accounts of Jesus' Life & Ministry", book: "Luke", chapters: "17–19", tag: null },
-    { id: 121, category: "Accounts of Jesus' Life & Ministry", book: "Luke", chapters: "20–22", tag: null },
-    { id: 122, category: "Accounts of Jesus' Life & Ministry", book: "Luke", chapters: "23–24", tag: null },
-    { id: 123, category: "Accounts of Jesus' Life & Ministry", book: "John", chapters: "1–3", tag: null },
-    { id: 124, category: "Accounts of Jesus' Life & Ministry", book: "John", chapters: "4–5", tag: null },
-    { id: 125, category: "Accounts of Jesus' Life & Ministry", book: "John", chapters: "6–7", tag: null },
-    { id: 126, category: "Accounts of Jesus' Life & Ministry", book: "John", chapters: "8–9", tag: null },
-    { id: 127, category: "Accounts of Jesus' Life & Ministry", book: "John", chapters: "10–12", tag: null },
-    { id: 128, category: "Accounts of Jesus' Life & Ministry", book: "John", chapters: "13–15", tag: null },
-    { id: 129, category: "Accounts of Jesus' Life & Ministry", book: "John", chapters: "16–18", tag: null },
-    { id: 130, category: "Accounts of Jesus' Life & Ministry", book: "John", chapters: "19–21", tag: null },
-
-    // --- 4. GROWTH OF THE CHRISTIAN CONGREGATION & LETTERS ---
-    { id: 131, category: "Growth of Christian Congregation & Epistles", book: "Acts", chapters: "1–3", tag: "•" },
-    { id: 132, category: "Growth of Christian Congregation & Epistles", book: "Acts", chapters: "4–6", tag: "•" },
-    { id: 133, category: "Growth of Christian Congregation & Epistles", book: "Acts", chapters: "7–8", tag: "•" },
-    { id: 134, category: "Growth of Christian Congregation & Epistles", book: "Acts", chapters: "9–11", tag: "•" },
-    { id: 135, category: "Growth of Christian Congregation & Epistles", book: "Acts", chapters: "12–14", tag: "•" },
-    { id: 136, category: "Growth of Christian Congregation & Epistles", book: "Acts", chapters: "15–16", tag: "•" },
-    { id: 137, category: "Growth of Christian Congregation & Epistles", book: "Acts", chapters: "17–19", tag: "•" },
-    { id: 138, category: "Growth of Christian Congregation & Epistles", book: "Acts", chapters: "20–21", tag: "•" },
-    { id: 139, category: "Growth of Christian Congregation & Epistles", book: "Acts", chapters: "22–23", tag: "•" },
-    { id: 140, category: "Growth of Christian Congregation & Epistles", book: "Acts", chapters: "24–26", tag: "•" },
-    { id: 141, category: "Growth of Christian Congregation & Epistles", book: "Acts", chapters: "27–28", tag: "•" },
-    { id: 142, category: "Growth of Christian Congregation & Epistles", book: "Romans", chapters: "1–3", tag: null },
-    { id: 143, category: "Growth of Christian Congregation & Epistles", book: "Romans", chapters: "4–7", tag: null },
-    { id: 144, category: "Growth of Christian Congregation & Epistles", book: "Romans", chapters: "8–11", tag: null },
-    { id: 145, category: "Growth of Christian Congregation & Epistles", book: "Romans", chapters: "12–16", tag: null },
-    { id: 146, category: "Growth of Christian Congregation & Epistles", book: "1 Corinthians", chapters: "1–6", tag: null },
-    { id: 147, category: "Growth of Christian Congregation & Epistles", book: "1 Corinthians", chapters: "7–10", tag: null },
-    { id: 148, category: "Growth of Christian Congregation & Epistles", book: "1 Corinthians", chapters: "11–14", tag: null },
-    { id: 149, category: "Growth of Christian Congregation & Epistles", book: "1 Corinthians", chapters: "15–16", tag: null },
-    { id: 150, category: "Growth of Christian Congregation & Epistles", book: "2 Corinthians", chapters: "1–6", tag: null },
-    { id: 151, category: "Growth of Christian Congregation & Epistles", book: "2 Corinthians", chapters: "7–10", tag: null },
-    { id: 152, category: "Growth of Christian Congregation & Epistles", book: "2 Corinthians", chapters: "11–13", tag: null },
-    { id: 153, category: "Growth of Christian Congregation & Epistles", book: "Galatians", chapters: "1–6", tag: null },
-    { id: 154, category: "Growth of Christian Congregation & Epistles", book: "Ephesians", chapters: "1–6", tag: null },
-    { id: 155, category: "Growth of Christian Congregation & Epistles", book: "Philippians", chapters: "1–4", tag: null },
-    { id: 156, category: "Growth of Christian Congregation & Epistles", book: "Colossians", chapters: "1–4", tag: null },
-    { id: 157, category: "Growth of Christian Congregation & Epistles", book: "1 Thessalonians", chapters: "1–5", tag: null },
-    { id: 158, category: "Growth of Christian Congregation & Epistles", book: "2 Thessalonians", chapters: "1–3", tag: null },
-    { id: 159, category: "Growth of Christian Congregation & Epistles", book: "1 Timothy", chapters: "1–6", tag: null },
-    { id: 160, category: "Growth of Christian Congregation & Epistles", book: "2 Timothy", chapters: "1–4", tag: null },
-    { id: 161, category: "Growth of Christian Congregation & Epistles", book: "Titus / Philemon", chapters: "1–3 / 1", tag: null },
-    { id: 162, category: "Growth of Christian Congregation & Epistles", book: "Hebrews", chapters: "1–6", tag: null },
-    { id: 163, category: "Growth of Christian Congregation & Epistles", book: "Hebrews", chapters: "7–10", tag: null },
-    { id: 164, category: "Growth of Christian Congregation & Epistles", book: "Hebrews", chapters: "11–13", tag: null },
-    { id: 165, category: "Growth of Christian Congregation & Epistles", book: "James", chapters: "1–5", tag: null },
-    { id: 166, category: "Growth of Christian Congregation & Epistles", book: "1 Peter", chapters: "1–5", tag: null },
-    { id: 167, category: "Growth of Christian Congregation & Epistles", book: "2 Peter", chapters: "1–3", tag: null },
-    { id: 168, category: "Growth of Christian Congregation & Epistles", book: "1 John", chapters: "1–5", tag: null },
-    { id: 169, category: "Growth of Christian Congregation & Epistles", book: "2 John / 3 John / Jude", chapters: "1 / 1 / 1", tag: null },
-    { id: 170, category: "Growth of Christian Congregation & Epistles", book: "Revelation", chapters: "1–4", tag: null },
-    { id: 171, category: "Growth of Christian Congregation & Epistles", book: "Revelation", chapters: "5–9", tag: null },
-    { id: 172, category: "Growth of Christian Congregation & Epistles", book: "Revelation", chapters: "10–14", tag: null },
-    { id: 173, category: "Growth of Christian Congregation & Epistles", book: "Revelation", chapters: "15–18", tag: null },
-    { id: 174, category: "Growth of Christian Congregation & Epistles", book: "Revelation", chapters: "19–22", tag: null }
-  ];
-
-
-    let progress = JSON.parse(localStorage.getItem('g1_bible_study_progress')) || {};
-    let currentUnreadId = null;
-
-    // Format today's date string (e.g. "August 9, 2026")
-    const todayDateString = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-    const todayKey = new Date().toISOString().split('T')[0]; // "2026-08-09"
-
-    // Check if daily text was completed TODAY
-    let lastDailyTextDate = localStorage.getItem('g1_daily_text_last_date');
-    let dailyTextDone = lastDailyTextDate === todayKey;
-
-    function initDailyTextUI() {
-      const titleEl = document.getElementById('daily-text-title-text');
-      const checkEl = document.getElementById('daily-text-check');
-      const labelEl = document.getElementById('daily-text-label');
-
-      titleEl.innerText = `Daily Text for ${todayDateString}`;
-      checkEl.checked = dailyTextDone;
-      
-      if (dailyTextDone) {
-        labelEl.classList.add('completed');
-      } else {
-        labelEl.classList.remove('completed');
+    const WOL = 'https://wol.jw.org/en/wol/';
+    const BOOKS = [], READINGS = [];
+    for (const s of SECTIONS) {
+      for (const b of s.books) {
+        const book = { name: b.name, color: s.color, section: s, readings: [] };
+        for (const code of b.readings.split(' ')) {
+          const mark = /[db]$/.test(code) ? code.slice(-1) : '';
+          const span = mark ? code.slice(0, -1) : code;
+          const whole = span === '-';
+          const start = whole ? [1] : span.split('-')[0].split(':').map(Number);
+          const r = {
+            key: whole ? b.name : `${b.name} ${span}`,
+            label: whole ? 'Whole books' : span.replace('-', '–'),
+            title: whole ? b.name.replace(/, ([^,]+)$/, ' and $1') : `${b.name} ${span.replace('-', '–')}`,
+            url: `${WOL}b/r1/lp-e/nwtsty/${b.nums[0]}/${start[0]}${start[1] ? `#study=discover&v=${b.nums[0]}:${start[0]}:${start[1]}` : ''}`,
+            mark, book
+          };
+          book.readings.push(r);
+          READINGS.push(r);
+        }
+        BOOKS.push(book);
       }
     }
+    const BY_KEY = new Map(READINGS.map(r => [r.key, r]));
+    const PLANS = {
+      all: { label: 'The whole Bible', test: () => true },
+      d: { label: 'History of the Israelites', test: r => r.mark === 'd' },
+      b: { label: 'The Christian congregation', test: r => r.mark === 'b' }
+    };
 
-    function toggleDailyText() {
-      const checkEl = document.getElementById('daily-text-check');
-      dailyTextDone = checkEl.checked;
-
-      if (dailyTextDone) {
-        localStorage.setItem('g1_daily_text_last_date', todayKey);
-      } else {
-        localStorage.removeItem('g1_daily_text_last_date');
+    // ==================== Helpers ====================
+    const $ = id => document.getElementById(id);
+    function el(tag, props = {}, ...kids) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) {
+        if (k === 'class') node.className = v;
+        else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+        else if (['checked', 'hidden'].includes(k)) node[k] = v;
+        else if (v !== null && v !== undefined) node.setAttribute(k, v);
       }
-
-      initDailyTextUI();
+      node.append(...kids.filter(k => k !== null && k !== undefined));
+      return node;
     }
+    const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    // The date where you are, not in London.
+    const dayKey = (d = new Date()) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+    const niceDate = (key, opts) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', opts); };
+    const store = {
+      get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+    };
 
-    function markNextReadingDone() {
-      if (currentUnreadId !== null) {
-        progress[currentUnreadId] = true;
-        localStorage.setItem('g1_bible_study_progress', JSON.stringify(progress));
-        renderBibleSchedule();
+    // ==================== Progress ====================
+    // done: { "Genesis 1-3": "2026-12-23" }. The date is '' for readings carried over from the old version.
+    const KEY = 'g1_bible_progress_v2';
+    let done = load();
+    let plan = PLANS[store.get('g1_plan')] ? store.get('g1_plan') : 'all';
+
+    function cleanDone(obj) {
+      const out = {};
+      if (obj && typeof obj === 'object') {
+        for (const [k, v] of Object.entries(obj)) if (BY_KEY.has(k)) out[k] = /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
       }
+      return out;
     }
-
-    function toggleCheck(id) {
-      progress[id] = !progress[id];
-      localStorage.setItem('g1_bible_study_progress', JSON.stringify(progress));
-      renderBibleSchedule();
-    }
-
-    function renderBibleSchedule() {
-      const container = document.getElementById('reading-container');
-      const targetTextEl = document.getElementById('today-target-text');
-      const quickBtn = document.getElementById('quick-mark-btn');
-      
-      container.innerHTML = '';
-
-      // Find first uncompleted reading
-      const nextUnread = bibleSchedule.find(item => !progress[item.id]);
-
-      if (nextUnread) {
-        currentUnreadId = nextUnread.id;
-        const tagSpan = nextUnread.tag === '◆' 
-          ? `<span class="badge-red">◆</span>` 
-          : nextUnread.tag === '•' 
-          ? `<span class="badge-blue">•</span>` 
-          : '';
-        
-        targetTextEl.innerHTML = `${tagSpan} ${nextUnread.book} ${nextUnread.chapters} <span style="font-size: 0.85rem; font-weight: normal; color: var(--text-muted);">(${nextUnread.category})</span>`;
-        quickBtn.style.display = 'block';
-      } else {
-        currentUnreadId = null;
-        targetTextEl.innerHTML = "🎉 All assigned reading completed!";
-        quickBtn.style.display = 'none';
+    function load() {
+      const raw = store.get(KEY);
+      if (raw) {
+        try { return cleanDone(JSON.parse(raw)); } catch (e) { store.set(KEY + '_unreadable', raw); }
       }
-
-      // Render Full Checklist Below
-      const categories = [...new Set(bibleSchedule.map(item => item.category))];
-
-      categories.forEach(cat => {
-        const catHeader = document.createElement('div');
-        catHeader.className = 'category-title';
-        catHeader.innerText = cat;
-        container.appendChild(catHeader);
-
-        const items = bibleSchedule.filter(item => item.category === cat);
-        items.forEach(item => {
-          const isChecked = !!progress[item.id];
-          const tagSpan = item.tag === '◆' 
-            ? `<span class="badge-red" title="Historical Overview">◆</span>` 
-            : item.tag === '•' 
-            ? `<span class="badge-blue" title="Chronological Overview">•</span>` 
-            : '';
-
-          const row = document.createElement('div');
-          row.className = 'reading-item';
-          row.innerHTML = `
-            <label class="reading-label ${isChecked ? 'completed' : ''}" onclick="toggleCheck(${item.id})">
-              <input type="checkbox" ${isChecked ? 'checked' : ''} />
-              <span>${tagSpan} ${item.book} ${item.chapters}</span>
-            </label>
-          `;
-          container.appendChild(row);
-        });
+      return carryOver();
+    }
+    // The first version numbered its 174 readings. It's left in place, untouched, as a safety copy.
+    function carryOver() {
+      const OLD = [["Genesis",1,3],["Genesis",4,7],["Genesis",8,11],["Genesis",12,15],["Genesis",16,18],["Genesis",19,22],["Genesis",23,24],["Genesis",25,27],["Genesis",28,30],["Genesis",31,32],["Genesis",33,34],["Genesis",35,37],["Genesis",38,40],["Genesis",41,42],["Genesis",43,45],["Genesis",46,48],["Genesis",49,50],["Exodus",1,4],["Exodus",5,7],["Exodus",8,10],["Exodus",11,13],["Exodus",14,15],["Exodus",16,18],["Exodus",19,21],["Exodus",22,25],["Exodus",26,28],["Exodus",29,30],["Exodus",31,33],["Exodus",34,35],["Exodus",36,38],["Exodus",39,40],["Leviticus",1,4],["Leviticus",5,7],["Leviticus",8,10],["Leviticus",11,13],["Leviticus",14,15],["Leviticus",16,18],["Leviticus",19,21],["Leviticus",22,23],["Leviticus",24,25],["Leviticus",26,27],["Numbers",1,3],["Numbers",4,6],["Numbers",7,9],["Numbers",10,12],["Numbers",13,15],["Numbers",16,18],["Numbers",19,21],["Numbers",22,24],["Numbers",25,27],["Numbers",28,30],["Numbers",31,32],["Numbers",33,36],["Deuteronomy",1,2],["Deuteronomy",3,4],["Deuteronomy",5,7],["Deuteronomy",8,10],["Deuteronomy",11,13],["Deuteronomy",14,16],["Deuteronomy",17,19],["Deuteronomy",20,22],["Deuteronomy",23,26],["Deuteronomy",27,28],["Deuteronomy",29,31],["Deuteronomy",32,32],["Deuteronomy",33,34],["Joshua",1,4],["Joshua",5,7],["Joshua",8,9],["Joshua",10,12],["Joshua",13,15],["Joshua",16,18],["Joshua",19,21],["Joshua",22,24],["Judges",1,2],["Judges",3,5],["Judges",6,7],["Judges",8,9],["Judges",10,11],["Judges",12,13],["Judges",14,16],["Judges",17,19],["Judges",20,21],["Ruth",1,4],["1 Samuel",1,2],["1 Samuel",3,6],["1 Samuel",7,9],["1 Samuel",10,12],["1 Samuel",13,14],["1 Samuel",15,16],["1 Samuel",17,18],["1 Samuel",19,21],["1 Samuel",22,24],["1 Samuel",25,27],["1 Samuel",28,31],["Matthew",1,4],["Matthew",5,7],["Matthew",8,10],["Matthew",11,13],["Matthew",14,17],["Matthew",18,20],["Matthew",21,23],["Matthew",24,25],["Matthew",26,26],["Matthew",27,28],["Mark",1,3],["Mark",4,5],["Mark",6,7],["Mark",8,9],["Mark",10,11],["Mark",12,13],["Mark",14,16],["Luke",1,2],["Luke",3,5],["Luke",6,7],["Luke",8,9],["Luke",10,11],["Luke",12,13],["Luke",14,16],["Luke",17,19],["Luke",20,22],["Luke",23,24],["John",1,3],["John",4,5],["John",6,7],["John",8,9],["John",10,12],["John",13,15],["John",16,18],["John",19,21],["Acts",1,3],["Acts",4,6],["Acts",7,8],["Acts",9,11],["Acts",12,14],["Acts",15,16],["Acts",17,19],["Acts",20,21],["Acts",22,23],["Acts",24,26],["Acts",27,28],["Romans",1,3],["Romans",4,7],["Romans",8,11],["Romans",12,16],["1 Corinthians",1,6],["1 Corinthians",7,10],["1 Corinthians",11,14],["1 Corinthians",15,16],["2 Corinthians",1,6],["2 Corinthians",7,10],["2 Corinthians",11,13],["Galatians",1,6],["Ephesians",1,6],["Philippians",1,4],["Colossians",1,4],["1 Thessalonians",1,5],["2 Thessalonians",1,3],["1 Timothy",1,6],["2 Timothy",1,4],["Titus / Philemon",0,0],["Hebrews",1,6],["Hebrews",7,10],["Hebrews",11,13],["James",1,5],["1 Peter",1,5],["2 Peter",1,3],["1 John",1,5],["2 John / 3 John / Jude",0,0],["Revelation",1,4],["Revelation",5,9],["Revelation",10,14],["Revelation",15,18],["Revelation",19,22]];
+      let old;
+      try { old = JSON.parse(store.get('g1_bible_study_progress')) || {}; } catch (e) { return {}; }
+      const read = new Set();
+      OLD.forEach(([name, from, to], i) => {
+        if (!old[i + 1]) return;
+        if (!from) name.split(' / ').forEach(n => { for (let c = 1; c <= 3; c++) read.add(`${n} ${c}`); });   // e.g. "Titus / Philemon"
+        for (let c = from; c <= to; c++) read.add(`${name} ${c}`);
       });
+      const out = {};
+      for (const r of READINGS) {
+        const names = r.book.name.split(', ');
+        const [a, b] = r.label === 'Whole books' ? [1, 1] : r.label.split('–').map(Number);
+        const need = [];
+        for (const n of names) for (let c = a; c <= (b || a); c++) need.push(`${n} ${c}`);
+        if (need.length && need.every(x => read.has(x))) out[r.key] = '';
+      }
+      return out;
+    }
+    function save() {
+      if (!store.set(KEY, JSON.stringify(done))) toast('Couldn’t save. This browser is blocking storage or is full.');
+    }
+    const isDone = r => Object.hasOwn(done, r.key);
+    const inPlan = r => PLANS[plan].test(r);
+    function mark(r, yes) {
+      if (yes) done[r.key] = dayKey(); else delete done[r.key];
+      save();
+      paint();
     }
 
-    initDailyTextUI();
-    renderBibleSchedule();
+    // ==================== Toast ====================
+    let toastTimer;
+    function toast(text, undo) {
+      clearTimeout(toastTimer);
+      const box = el('div', {}, el('span', {}, text));
+      if (undo) box.append(el('button', { class: 'link', onclick: () => { $('toast').replaceChildren(); undo(); } }, 'Undo'));
+      $('toast').replaceChildren(box);
+      toastTimer = setTimeout(() => $('toast').replaceChildren(), undo ? 8000 : 4500);
+    }
+
+    // ==================== Daily text ====================
+    const TEXT_KEY = 'g1_daily_text_last_date';
+    function paintText() {
+      const today = dayKey();
+      $('text-check').checked = store.get(TEXT_KEY) === today;
+      $('text-date').textContent = niceDate(today, { weekday: 'long', month: 'long', day: 'numeric' });
+      $('text-link').href = `${WOL}h/r1/lp-e/${today.split('-').map(Number).join('/')}`;
+    }
+    $('text-check').addEventListener('change', e => store.set(TEXT_KEY, e.target.checked ? dayKey() : ''));
+
+    // Keeps "28–30" together when a title wraps.
+    const unbroken = text => text.split(/(\S*\d\S*–\S+)/).map(x => /–/.test(x) ? el('span', { class: 'nb' }, x) : x);
+
+    // ==================== Next reading ====================
+    let another = false;   // you asked for one more after finishing today's
+    function paintNext() {
+      const box = $('next');
+      const next = READINGS.find(r => inPlan(r) && !isDone(r));
+      const today = READINGS.filter(r => done[r.key] === dayKey());
+      const names = today.length > 2 ? plural(today.length, 'reading') : today.map(r => r.title).join(' and ');
+
+      if (!next) {
+        $('h-next').textContent = 'Finished';
+        box.replaceChildren(el('p', { class: 'next' }, plan === 'all' ? 'You read the whole Bible' : 'You finished this plan'),
+          el('div', { class: 'row' }, el('span', {}, plan === 'all' ? 'Every book on the shelf is full.' : 'Pick another one below to keep going.')));
+        return;
+      }
+      const link = el('a', { class: 'go', href: next.url, target: '_blank', rel: 'noopener' }, 'Open the chapters');
+      if (today.length && !another) {
+        // Marked something today, so there's no big button to tap by accident.
+        $('h-next').textContent = 'Done for today';
+        box.replaceChildren(el('p', { class: 'next' }, ...unbroken(names)),
+          el('div', { class: 'row' }, el('span', {}, `Up next: ${next.title}`),
+            el('button', { class: 'link', onclick: () => { another = true; paintNext(); $('h-next').focus({ preventScroll: true }); } }, 'Read it today')));
+        return;
+      }
+      $('h-next').textContent = 'Next reading';
+      box.replaceChildren(el('p', { class: 'next' }, ...unbroken(next.title)),
+        el('div', { class: 'row' },
+          el('button', { class: 'btn', id: 'mark-next', onclick: () => {
+            another = false;
+            mark(next, true);
+            $('h-next').focus({ preventScroll: true });
+            toast(`Marked ${next.title}`, () => mark(next, false));
+          } }, 'Mark as read'), link));
+    }
+
+    // ==================== Progress and plans ====================
+    function paintProgress() {
+      const list = READINGS.filter(inPlan), n = list.filter(isDone).length, left = list.length - n;
+      $('h-progress').textContent = `${n} of ${list.length} readings done`;
+      $('meter').style.width = `${n / list.length * 100}%`;
+      const end = new Date();
+      end.setDate(end.getDate() + left - (READINGS.some(r => done[r.key] === dayKey()) ? 0 : 1));
+      $('pace').textContent = left ? `One a day gets you to the end on ${end.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.` : 'All read.';
+      $('plans').replaceChildren(...Object.entries(PLANS).map(([id, p]) => {
+        const rs = READINGS.filter(p.test);
+        return el('label', {},
+          el('input', { type: 'radio', name: 'plan', value: id, checked: id === plan, onchange: () => { plan = id; another = false; store.set('g1_plan', id); paint(); document.querySelector(`[name=plan][value=${id}]`).focus(); } }),
+          id === 'all' ? null : el('span', { class: id, 'aria-hidden': 'true' }), el('span', {}, p.label),
+          el('small', {}, `${rs.filter(isDone).length} of ${rs.length}`));
+      }));
+    }
+
+    // ==================== Bookshelf ====================
+    function paintShelves() {
+      const next = READINGS.find(r => inPlan(r) && !isDone(r));
+      // Job was written by Moses too, so the schedule gives it the same color.
+      const keys = SECTIONS.filter(x => x.title !== 'Job');
+      $('key').replaceChildren(...keys.map(k => {
+        const rs = READINGS.filter(r => r.book.color === k.color);
+        return el('li', { style: `--c:var(--${k.color})` }, el('i'), k.title, el('span', {}, `${rs.filter(isDone).length} of ${rs.length}`));
+      }));
+      $('books').replaceChildren(...BOOKS.map(b => {
+        const n = b.readings.filter(isDone).length, part = n / b.readings.length;
+        const cls = ['book', part === 1 ? 'full' : part > .5 ? 'most' : '', next && next.book === b ? 'now' : '', b.readings.some(inPlan) ? 'in-plan' : ''].filter(Boolean).join(' ');
+        // Longer books get thicker spines; heights vary a little, as they do on a real shelf.
+        const width = 44 + Math.round(b.readings.length * 1.1);
+        const height = Math.min(166, Math.max(128 + (b.name.length * 7) % 24, b.name.length * 7.4 + 34));
+        return el('button', { class: cls, 'data-book': b.name, style: `--c:var(--${b.color});--w:${width}px;--bh:${height}px;--p:${part * 100}%`,
+          'aria-label': `${b.name}, ${n} of ${b.readings.length} read`, onclick: () => openBook(b) }, el('i'), el('b', { 'aria-hidden': 'true' }, b.name));
+      }));
+    }
+
+    // ==================== One book ====================
+    let open = null;
+    function openBook(b) {
+      open = b;
+      $('book').style.setProperty('--c', `var(--${b.color})`);
+      paintBook();
+      $('book').showModal();
+      const first = [...$('readings').querySelectorAll('input')].find(i => !i.checked);
+      if (first) first.closest('li').scrollIntoView({ block: 'center' }); else $('readings').scrollTop = 0;
+    }
+    function paintBook() {
+      if (!open) return;
+      const n = open.readings.filter(isDone).length;
+      $('book-title').textContent = open.name;
+      $('book-count').textContent = `${n} of ${open.readings.length} read`;
+      const names = { d: 'History of the Israelites', b: 'The Christian congregation' };
+      $('readings').replaceChildren(...open.readings.map(r => el('li', {},
+        el('label', {},
+          el('input', { type: 'checkbox', checked: isDone(r), 'data-key': r.key, onchange: e => {
+            const top = $('readings').scrollTop;
+            mark(r, e.target.checked);
+            $('readings').scrollTop = top;
+            [...$('readings').querySelectorAll('input')].find(i => i.dataset.key === r.key).focus({ preventScroll: true });
+          } }),
+          el('span', {}, r.label),
+          r.mark ? el('span', { class: r.mark, role: 'img', 'aria-label': names[r.mark], title: names[r.mark] }) : null,
+          done[r.key] ? el('small', {}, niceDate(done[r.key], { month: 'short', day: 'numeric', year: 'numeric' })) : null),
+        el('a', { href: r.url, target: '_blank', rel: 'noopener', 'aria-label': `Open ${r.title}` }, 'Open'))));
+      $('book-all').textContent = n === open.readings.length ? 'Clear this book' : 'Mark the whole book as read';
+    }
+    $('book-all').onclick = () => {
+      const b = open, before = { ...done }, clear = b.readings.every(isDone);
+      // No date: catching up on a whole book shouldn't count as today's reading.
+      b.readings.forEach(r => { if (clear) delete done[r.key]; else if (!isDone(r)) done[r.key] = ''; });
+      save();
+      paint();
+      $('book').close();
+      toast(clear ? `Cleared ${b.name}` : `Marked all of ${b.name}`, () => { done = before; save(); paint(); });
+    };
+    $('book-close').onclick = () => $('book').close();
+    $('book').addEventListener('click', e => { if (e.target === $('book')) $('book').close(); });
+    $('book').addEventListener('close', () => {
+      const b = open;
+      open = null;
+      const spine = b && document.querySelector(`[data-book="${b.name}"]`);
+      if (spine) spine.focus({ preventScroll: true });
+    });
+
+    // ==================== Backup ====================
+    $('save-backup').onclick = () => {
+      const data = { app: 'g1-bible-study', done, plan, dailyText: store.get(TEXT_KEY) || '' };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      const a = el('a', { href: url, download: `bible-reading-${dayKey()}.json` });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    };
+    $('open-backup').onclick = () => $('backup-file').click();
+    $('backup-file').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      let extra;
+      try {
+        const data = JSON.parse(await file.text());
+        if (data.app !== 'g1-bible-study') throw new Error('other file');
+        extra = cleanDone(data.done);
+      } catch (err) { toast('That file isn’t a backup from this site.'); return; }
+      const before = { ...done };
+      const added = Object.keys(extra).filter(k => !Object.hasOwn(done, k)).length;
+      done = { ...extra, ...done };   // adds to what's here, never removes
+      save();
+      paint();
+      toast(`Added ${plural(added, 'reading')}`, () => { done = before; save(); paint(); });
+    });
+
+    // ==================== Theme ====================
+    const ICONS = { moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M5 19l1.400-1.400M17.600 6.400 19 5"/>' };
+    function paintTheme() {
+      const dark = document.documentElement.classList.contains('dark');
+      $('theme').innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${dark ? ICONS.sun : ICONS.moon}</svg>`;
+      $('theme').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor;
+    }
+    $('theme').onclick = () => { store.set('g1_dark', document.documentElement.classList.toggle('dark')); paintTheme(); };
+
+    function paint() { paintText(); paintNext(); paintProgress(); paintShelves(); paintBook(); }
+    if (!store.get(KEY) && Object.keys(done).length) save();
+    paintTheme();
+    paint();
+
+    // If the page stays open past midnight, move on to the new day.
+    let shown = dayKey();
+    function newDay() { if (dayKey() !== shown) { shown = dayKey(); another = false; paint(); } }
+    setInterval(newDay, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) newDay(); });
   </script>
 </body>
 </html>
