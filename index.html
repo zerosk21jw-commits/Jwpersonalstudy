@@ -58,6 +58,7 @@
 
     .btn { min-height: 52px; padding: .3rem 1.25rem; border-radius: 4px; background: var(--ink); color: var(--on-ink); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
     .btn.line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+    .btn:disabled { opacity: .5; cursor: default; }
     .btn:active { transform: translateY(2px); }
     .link { font-weight: 700; min-height: 44px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
     input[type=checkbox] { width: 1.6rem; height: 1.6rem; margin: 0; accent-color: var(--ribbon); flex: none; }
@@ -131,6 +132,15 @@
     .readings a { min-height: 44px; display: inline-flex; align-items: center; }
     .d-foot { padding: .6rem 1.25rem .9rem; display: flex; justify-content: space-between; gap: 1rem; }
 
+    dialog.small { padding: 1.4rem 1.25rem 1.25rem; overflow-y: auto; }
+    .small h2 { font-size: 1.7rem; margin-bottom: .5rem; }
+    .pair { display: grid; grid-template-columns: 1.5fr 1fr; gap: .6rem; margin: 1.1rem 0 .8rem; }
+    .pair > div { min-width: 0; }
+    .pair label { font-weight: 700; display: block; margin-bottom: .3rem; }
+    select { width: 100%; min-height: 52px; font: 700 1.125rem var(--sans); color: var(--ink); background: var(--page); border: 2px solid var(--ink); border-radius: 4px; padding: 0 .5rem; }
+    .acts { display: flex; gap: .5rem; margin-top: 1.25rem; }
+    .acts > * { flex: 1; }
+
     .toast { position: fixed; inset: auto 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; z-index: 5; }
     .toast > div { pointer-events: auto; display: flex; align-items: center; gap: 1rem; background: var(--ink); color: var(--on-ink); border-radius: 4px; padding: .3rem 1.1rem; min-height: 52px; font-weight: 700; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -171,6 +181,8 @@
         <h2 id="h-progress"></h2>
         <div class="meter" aria-hidden="true"><i id="meter"></i></div>
         <p id="pace"></p>
+        <p id="finishes" hidden></p>
+        <button class="link" id="open-catch">I’ve already read up to…</button>
         <fieldset>
           <legend>What are you reading?</legend>
           <div class="plans" id="plans"></div>
@@ -191,6 +203,7 @@
           <button class="btn line" id="save-backup">Save a backup</button>
           <button class="btn line" id="open-backup">Restore a backup</button>
         </div>
+        <button class="link" id="open-reset" style="margin-top:1rem">Start over</button>
         <input type="file" id="backup-file" accept=".json,application/json" hidden aria-label="Backup file">
       </section>
     </main>
@@ -203,6 +216,25 @@
     </div>
     <ul class="readings" id="readings"></ul>
     <div class="d-foot"><button class="link" id="book-all"></button></div>
+  </dialog>
+
+  <dialog id="catch" class="small" aria-labelledby="h-catch">
+    <form id="catch-form">
+      <h2 id="h-catch">How far have you read?</h2>
+      <p>Pick the last chapters you finished. Everything before them gets marked too.</p>
+      <div class="pair">
+        <div><label for="catch-book">Book</label><select id="catch-book"></select></div>
+        <div><label for="catch-reading">Chapters</label><select id="catch-reading"></select></div>
+      </div>
+      <p id="catch-note" role="status"></p>
+      <div class="acts"><button type="button" class="btn line" data-close>Cancel</button><button class="btn" id="catch-go">Mark as read</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="reset" class="small" aria-labelledby="h-reset">
+    <h2 id="h-reset">Start over?</h2>
+    <p id="reset-note"></p>
+    <div class="acts"><button type="button" class="btn line" data-close>Keep my progress</button><button class="btn" id="reset-go">Start over</button></div>
   </dialog>
 
   <div class="toast" role="status" id="toast"></div>
@@ -424,7 +456,9 @@
       if (!next) {
         $('h-next').textContent = 'Finished';
         box.replaceChildren(el('p', { class: 'next' }, plan === 'all' ? 'You read the whole Bible' : 'You finished this plan'),
-          el('div', { class: 'row' }, el('span', {}, plan === 'all' ? 'Every book on the shelf is full.' : 'Pick another one below to keep going.')));
+          el('div', { class: 'row' },
+            el('button', { class: 'btn', onclick: openReset }, plan === 'all' ? 'Start again from Genesis' : 'Start this plan again'),
+            plan === 'all' ? null : el('span', {}, 'Or pick another one below.')));
         return;
       }
       const link = el('a', { class: 'go', href: next.url, target: '_blank', rel: 'noopener' }, 'Open the chapters');
@@ -455,6 +489,9 @@
       const end = new Date();
       end.setDate(end.getDate() + left - (READINGS.some(r => done[r.key] === dayKey()) ? 0 : 1));
       $('pace').textContent = left ? `One a day gets you to the end on ${end.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.` : 'All read.';
+      $('open-catch').hidden = !left;
+      $('finishes').hidden = !finishes.length;
+      if (finishes.length) $('finishes').textContent = `You’ve read the whole Bible ${finishes.length === 1 ? 'once' : finishes.length + ' times'}, last finishing ${niceDate(finishes.at(-1), { month: 'long', day: 'numeric', year: 'numeric' })}.`;
       $('plans').replaceChildren(...Object.entries(PLANS).map(([id, p]) => {
         const rs = READINGS.filter(p.test);
         return el('label', {},
@@ -532,9 +569,74 @@
       if (spine) spine.focus({ preventScroll: true });
     });
 
+    // ==================== Catching up ====================
+    const planBooks = () => BOOKS.filter(b => b.readings.some(inPlan));
+    const upTo = key => { const list = READINGS.filter(inPlan); return list.slice(0, list.findIndex(r => r.key === key) + 1); };
+    function fillReadings(pick) {
+      const b = BOOKS.find(x => x.name === $('catch-book').value), rs = b.readings.filter(inPlan);
+      $('catch-reading').replaceChildren(...rs.map(r => el('option', { value: r.key }, r.label)));
+      $('catch-reading').value = pick || rs.at(-1).key;
+      noteCatch();
+    }
+    function noteCatch() {
+      const fresh = upTo($('catch-reading').value).filter(r => !isDone(r)).length;
+      $('catch-note').textContent = fresh ? `This marks ${plural(fresh, 'more reading')}.` : 'Everything up to there is already marked.';
+      $('catch-go').disabled = !fresh;
+    }
+    $('open-catch').onclick = () => {
+      const next = READINGS.find(r => inPlan(r) && !isDone(r));
+      $('catch-book').replaceChildren(...planBooks().map(b => el('option', { value: b.name }, b.name)));
+      $('catch-book').value = next.book.name;
+      fillReadings(next.key);
+      $('catch').showModal();
+    };
+    $('catch-book').onchange = () => fillReadings();
+    $('catch-reading').onchange = noteCatch;
+    $('catch-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const last = BY_KEY.get($('catch-reading').value), before = { ...done };
+      const fresh = upTo(last.key).filter(r => !isDone(r));
+      fresh.forEach(r => { done[r.key] = ''; });   // no date, so it doesn't count as today's reading
+      save();
+      paint();
+      $('catch').close();
+      toast(`Marked everything up to ${last.title}`, () => { done = before; save(); paint(); });
+    });
+
+    // ==================== Starting over ====================
+    // finishes: dates you completed the whole Bible, kept when you start again.
+    let finishes = [];
+    try { finishes = (JSON.parse(store.get('g1_finishes')) || []).filter(d => /^\d{4}-\d\d-\d\d$/.test(d)); } catch (e) {}
+    const saveFinishes = () => store.set('g1_finishes', JSON.stringify(finishes));
+    const planDone = () => READINGS.filter(inPlan).every(isDone);
+    function openReset() {
+      const n = READINGS.filter(r => inPlan(r) && isDone(r)).length;
+      if (!n) { toast('Nothing is marked yet.'); return; }
+      $('reset-note').textContent = plan === 'all'
+        ? `This clears all ${plural(n, 'reading')} and takes you back to Genesis 1–3.${planDone() ? ' Your finish date is kept.' : ''}`
+        : `This clears the ${plural(n, 'reading')} you’ve marked in “${PLANS[plan].label}”. Other readings stay.`;
+      $('reset').showModal();
+    }
+    $('open-reset').onclick = openReset;
+    $('reset-go').onclick = () => {
+      const before = { ...done }, was = [...finishes];
+      if (plan === 'all' && planDone()) {
+        finishes.push(Object.values(done).filter(Boolean).sort().at(-1) || dayKey());
+        saveFinishes();
+      }
+      READINGS.filter(inPlan).forEach(r => { delete done[r.key]; });
+      another = false;
+      save();
+      paint();
+      $('reset').close();
+      window.scrollTo(0, 0);
+      toast('Ready to start again', () => { done = before; finishes = was; save(); saveFinishes(); paint(); });
+    };
+    document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
+
     // ==================== Backup ====================
     $('save-backup').onclick = () => {
-      const data = { app: 'g1-bible-study', done, plan, dailyText: store.get(TEXT_KEY) || '' };
+      const data = { app: 'g1-bible-study', done, plan, finishes, dailyText: store.get(TEXT_KEY) || '' };
       const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
       const a = el('a', { href: url, download: `bible-reading-${dayKey()}.json` });
       document.body.append(a);
@@ -547,15 +649,18 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      let extra;
+      let extra, ends;
       try {
         const data = JSON.parse(await file.text());
         if (data.app !== 'g1-bible-study') throw new Error('other file');
         extra = cleanDone(data.done);
+        ends = (Array.isArray(data.finishes) ? data.finishes : []).filter(d => /^\d{4}-\d\d-\d\d$/.test(d));
       } catch (err) { toast('That file isn’t a backup from this site.'); return; }
       const before = { ...done };
       const added = Object.keys(extra).filter(k => !Object.hasOwn(done, k)).length;
       done = { ...extra, ...done };   // adds to what's here, never removes
+      finishes = [...new Set([...finishes, ...ends])].sort();
+      saveFinishes();
       save();
       paint();
       toast(`Added ${plural(added, 'reading')}`, () => { done = before; save(); paint(); });
